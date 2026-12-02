@@ -1,8 +1,7 @@
 // BUNYIP leaderboard config.
-// Leave these empty to hide the board. After you create a free Supabase
-// project, paste the Project URL and anon public key here, then run the
-// SQL in supabase.sql in the Supabase SQL editor. No other backend needed.
+// Project URL and the public publishable (anon) key. The service-role key
+// must never be put in this file. To hide the board, clear both values.
 window.BUNYIP_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://gcfikunikvocwgezhbuq.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_jVEl2Y5pbaj-XUw_9n4H3Q_gq4at4kv'
 };
