@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d9622b">
 <meta name="description" content="BUNYIP: the daily trek. Name something Aussie. The rarer your answer, the further you drive.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bunyip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>BUNYIP · the daily trek</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d9622b'/%3E%3Ctext x='16' y='23' font-size='20' font-family='sans-serif' font-weight='900' text-anchor='middle' fill='white'%3EB%3C/text%3E%3C/svg%3E">
 <style>
@@ -20,7 +26,7 @@ body{color:var(--ink);background:linear-gradient(180deg,var(--sky1),var(--sky2))
 #scene{position:fixed;inset:0;pointer-events:none;z-index:0}
 #sun{position:absolute;width:84px;height:84px;border-radius:50%;left:var(--sun-x);top:var(--sun-y);transform:translate(-50%,-50%);background:radial-gradient(circle,#fff6c9 0,#ffe27a 55%,rgba(255,226,122,0) 72%);transition:left .9s,top .9s,opacity .9s}
 #scene svg{position:absolute;left:0;bottom:0;width:100%;height:34vh;min-height:150px}
-#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px 14px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding-top:max(14px,env(safe-area-inset-top,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-bottom:max(40px,env(safe-area-inset-bottom,0px));padding-left:max(14px,env(safe-area-inset-left,0px));min-height:100vh;min-height:100dvh;min-height:-webkit-fill-available;display:flex;flex-direction:column}
 .screen{display:none;flex:1;flex-direction:column}
 .screen.on{display:flex}
 h1,h2,h3,p{margin:0}
@@ -75,7 +81,7 @@ form.ans{display:flex;gap:8px}
 .road .km{position:absolute;right:8px;top:2px;font-size:11px;font-weight:800;color:#fff;opacity:.85}
 .modal{position:fixed;inset:0;background:rgba(30,10,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center;padding:0}
 .modal.on{display:flex}
-.sheet{background:#fff8ee;width:100%;max-width:560px;max-height:92dvh;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 28px;animation:up .25s}
+.sheet{background:#fff8ee;width:100%;max-width:560px;max-height:92dvh;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px max(28px,calc(16px + env(safe-area-inset-bottom,0px)));animation:up .25s}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet h2{font-size:26px;margin-bottom:10px}
 .sheet ol{padding-left:20px;margin:8px 0 14px;line-height:1.45}
@@ -92,7 +98,7 @@ form.ans{display:flex;gap:8px}
 .log .it .l{flex:1;min-width:0}
 .log .it b{display:block;font-size:15px}.log .it span{font-size:12.5px;opacity:.7;display:block}.log .it .best{opacity:.9;margin:2px 0 1px;font-weight:700}
 .log .it .p{font-weight:900;font-size:18px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b1a12;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast{position:fixed;left:50%;bottom:max(24px,calc(12px + env(safe-area-inset-bottom,0px)));transform:translateX(-50%);background:#2b1a12;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}
 .mini{font-size:13px;opacity:.75}
 .linkbtn{background:none;border:0;color:#fff;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:8px;text-shadow:0 1px 4px rgba(60,20,0,.6)}
@@ -110,6 +116,13 @@ form.ans{display:flex;gap:8px}
 .board form input:focus{border-color:var(--ochre)}
 .board form .btn{width:auto;padding:10px 14px;min-height:0;font-size:16px}
 .board .empty,.board .err{font-size:14px;opacity:.75;font-weight:700;text-align:center;padding:6px 0;margin:0}
+
+.install{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:0 12px max(12px,env(safe-area-inset-bottom,0px));pointer-events:none}
+.install-card{pointer-events:auto;position:relative;max-width:560px;margin:0 auto 8px;background:var(--card);border-radius:18px;padding:14px 42px 14px 16px;box-shadow:0 10px 30px rgba(60,20,0,.22)}
+.install-card p{font-weight:700;font-size:14px;line-height:1.35}
+.install-card .btn{margin-top:10px;padding:10px 16px;min-height:0;font-size:16px}
+.install-x{position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;background:none;font:inherit;font-size:26px;font-weight:800;color:var(--ink);cursor:pointer;opacity:.55;line-height:1}
+body.has-install #home{padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -201,6 +214,13 @@ form.ans{display:flex;gap:8px}
     <div class="tiers" id="tierTable"></div>
     <p class="mini" style="margin-bottom:14px">A perfect trek is 700 points, or 7,000 km. Beware the "Bit Cute" tier: the answer you think is clever but everyone else thinks of too. Each prompt’s One in a Bunyip pick is shown on the results screen at the end, next to your answer.</p>
     <button class="btn" id="howClose">Let's go</button>
+  </div>
+</div>
+<div class="install" id="installHint" hidden>
+  <div class="install-card">
+    <button type="button" class="install-x" id="installDismiss" aria-label="Dismiss">×</button>
+    <p id="installCopy">Want Bunyip on your Home Screen? Tap the Share button, then <b>Add to Home Screen</b>.</p>
+    <button type="button" class="btn" id="installBtn" hidden>Install</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -672,6 +692,66 @@ function renderHome(){
 }
 function rid(){var a='abcdefghjkmnpqrstuvwxyz23456789',s='';for(var i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
+
+/* ---------- PWA install + service worker ---------- */
+var deferredPrompt=null;
+function isStandalone(){
+  return window.navigator.standalone===true || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches;
+}
+function isIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+}
+function isSafari(){
+  var ua=navigator.userAgent;
+  return /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua);
+}
+function installDismissed(){try{return localStorage.getItem('bunyip.install.dismissed')==='1'}catch(e){return false}}
+function dismissInstall(){
+  try{localStorage.setItem('bunyip.install.dismissed','1')}catch(e){}
+  hideInstall();
+}
+function hideInstall(){
+  var box=$('#installHint');
+  if(box)box.hidden=true;
+  document.body.classList.remove('has-install');
+}
+function showInstall(kind){
+  var box=$('#installHint'),copy=$('#installCopy'),btn=$('#installBtn');
+  if(!box)return;
+  if(kind==='android'){
+    copy.innerHTML='Install Bunyip on your phone for a quicker trek next time.';
+    btn.hidden=false;
+  }else{
+    copy.innerHTML='Want Bunyip on your Home Screen? Tap the Share button, then <b>Add to Home Screen</b>.';
+    btn.hidden=true;
+  }
+  box.hidden=false;
+  document.body.classList.add('has-install');
+}
+function setupInstall(){
+  if(location.protocol==='file:')return;
+  if(isStandalone()||installDismissed())return;
+  var dismiss=$('#installDismiss'),btn=$('#installBtn');
+  if(dismiss)dismiss.addEventListener('click',dismissInstall);
+  if(btn)btn.addEventListener('click',function(){
+    if(!deferredPrompt)return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){deferredPrompt=null;dismissInstall()});
+  });
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferredPrompt=e;
+    if(!installDismissed()&&!isStandalone())showInstall('android');
+  });
+  window.addEventListener('appinstalled',function(){deferredPrompt=null;dismissInstall()});
+  if(isIOS()&&isSafari())showInstall('ios');
+}
+function setupWorker(){
+  if(!('serviceWorker' in navigator))return;
+  if(location.protocol==='file:')return;
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
+
 function init(){
   build();
   var tt=$('#tierTable');
@@ -695,6 +775,8 @@ function init(){
   window.addEventListener('hashchange',function(){if($('#home').classList.contains('on'))renderHome()});
   renderHome();
   if(!load().seenHow){load().seenHow=true;save();$('#how').classList.add('on')}
+  setupInstall();
+  setupWorker();
 }
 window.BUNYIP={CATS:CATS,TIERS:TIERS,lookup:lookup,norm:norm,state:function(){return S},makeRound:makeRound,topPick:topPick,todayKey:todayKey};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

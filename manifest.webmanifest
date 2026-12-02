@@ -1,0 +1,32 @@
+{
+  "name": "BUNYIP",
+  "short_name": "Bunyip",
+  "description": "The daily trek. Name something Aussie. The rarer your answer, the further you drive.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#d9622b",
+  "background_color": "#ffd9a0",
+  "lang": "en-AU",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

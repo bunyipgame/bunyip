@@ -354,6 +354,66 @@ function renderHome(){
 }
 function rid(){var a='abcdefghjkmnpqrstuvwxyz23456789',s='';for(var i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
+
+/* ---------- PWA install + service worker ---------- */
+var deferredPrompt=null;
+function isStandalone(){
+  return window.navigator.standalone===true || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches;
+}
+function isIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+}
+function isSafari(){
+  var ua=navigator.userAgent;
+  return /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua);
+}
+function installDismissed(){try{return localStorage.getItem('bunyip.install.dismissed')==='1'}catch(e){return false}}
+function dismissInstall(){
+  try{localStorage.setItem('bunyip.install.dismissed','1')}catch(e){}
+  hideInstall();
+}
+function hideInstall(){
+  var box=$('#installHint');
+  if(box)box.hidden=true;
+  document.body.classList.remove('has-install');
+}
+function showInstall(kind){
+  var box=$('#installHint'),copy=$('#installCopy'),btn=$('#installBtn');
+  if(!box)return;
+  if(kind==='android'){
+    copy.innerHTML='Install Bunyip on your phone for a quicker trek next time.';
+    btn.hidden=false;
+  }else{
+    copy.innerHTML='Want Bunyip on your Home Screen? Tap the Share button, then <b>Add to Home Screen</b>.';
+    btn.hidden=true;
+  }
+  box.hidden=false;
+  document.body.classList.add('has-install');
+}
+function setupInstall(){
+  if(location.protocol==='file:')return;
+  if(isStandalone()||installDismissed())return;
+  var dismiss=$('#installDismiss'),btn=$('#installBtn');
+  if(dismiss)dismiss.addEventListener('click',dismissInstall);
+  if(btn)btn.addEventListener('click',function(){
+    if(!deferredPrompt)return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){deferredPrompt=null;dismissInstall()});
+  });
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferredPrompt=e;
+    if(!installDismissed()&&!isStandalone())showInstall('android');
+  });
+  window.addEventListener('appinstalled',function(){deferredPrompt=null;dismissInstall()});
+  if(isIOS()&&isSafari())showInstall('ios');
+}
+function setupWorker(){
+  if(!('serviceWorker' in navigator))return;
+  if(location.protocol==='file:')return;
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
+
 function init(){
   build();
   var tt=$('#tierTable');
@@ -377,6 +437,8 @@ function init(){
   window.addEventListener('hashchange',function(){if($('#home').classList.contains('on'))renderHome()});
   renderHome();
   if(!load().seenHow){load().seenHow=true;save();$('#how').classList.add('on')}
+  setupInstall();
+  setupWorker();
 }
 window.BUNYIP={CATS:CATS,TIERS:TIERS,lookup:lookup,norm:norm,state:function(){return S},makeRound:makeRound,topPick:topPick,todayKey:todayKey};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
