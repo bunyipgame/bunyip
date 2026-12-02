@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d9622b">
+<meta name="description" content="BUNYIP: the daily trek. Name something Aussie. The rarer your answer, the further you drive.">
+<title>BUNYIP · the daily trek</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d9622b'/%3E%3Ctext x='16' y='23' font-size='20' font-family='sans-serif' font-weight='900' text-anchor='middle' fill='white'%3EB%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#2b1a12; --card:rgba(255,248,238,.94); --card2:#fff; --ochre:#d9622b; --ochre-d:#a8431a; --gum:#2f6b4f; --sand:#f4e3c8;
+  --sky1:#ffd9a0; --sky2:#ff8f5a; --sun-x:12%; --sun-y:62%;
+  --t0:#b9bec6; --t1:#f0c43a; --t2:#4fb36b; --t3:#3b8de0; --t4:#8a4fd6; --t5:#ff7a1a;
+  font-family: ui-rounded,"Avenir Next","Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{color:var(--ink);background:linear-gradient(180deg,var(--sky1),var(--sky2));min-height:100vh;min-height:100dvh;overflow-x:hidden;transition:background .8s;position:relative}
+#scene{position:fixed;inset:0;pointer-events:none;z-index:0}
+#sun{position:absolute;width:84px;height:84px;border-radius:50%;left:var(--sun-x);top:var(--sun-y);transform:translate(-50%,-50%);background:radial-gradient(circle,#fff6c9 0,#ffe27a 55%,rgba(255,226,122,0) 72%);transition:left .9s,top .9s,opacity .9s}
+#scene svg{position:absolute;left:0;bottom:0;width:100%;height:34vh;min-height:150px}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px 14px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+h1,h2,h3,p{margin:0}
+.logo{font-size:clamp(52px,16vw,84px);font-weight:900;letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 var(--ochre-d),0 8px 18px rgba(80,25,0,.45);line-height:1}
+.logo small{display:block;font-size:.2em;letter-spacing:.32em;margin-top:8px;text-shadow:0 2px 6px rgba(80,25,0,.5)}
+.hero{text-align:center;padding:28px 6px 12px}
+.tag{margin-top:14px;color:#fff;font-weight:700;font-size:18px;text-shadow:0 2px 8px rgba(80,25,0,.55)}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(60,20,0,.22);backdrop-filter:blur(4px)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.btn{appearance:none;border:0;border-radius:16px;padding:16px 18px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#f07a3c,var(--ochre));box-shadow:0 5px 0 var(--ochre-d),0 10px 18px rgba(80,25,0,.25);transition:transform .08s,box-shadow .08s;min-height:54px;width:100%;text-align:center}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ochre-d)}
+.btn.alt{background:linear-gradient(180deg,#4a9a74,var(--gum));box-shadow:0 5px 0 #1d4733,0 10px 18px rgba(0,40,20,.25)}
+.btn.alt:active{box-shadow:0 1px 0 #1d4733}
+.btn.ghost{background:var(--card2);color:var(--ink);box-shadow:0 4px 0 #d7c3a5,0 8px 14px rgba(60,20,0,.15)}
+.btn.ghost:active{box-shadow:0 1px 0 #d7c3a5}
+.btn[disabled]{opacity:.55}
+.btn small{display:block;font-weight:600;font-size:13px;opacity:.9;margin-top:2px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stats{display:flex;justify-content:space-around;text-align:center;gap:6px}
+.stats b{display:block;font-size:24px}.stats span{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.foot{margin-top:auto;text-align:center;color:#fff;font-size:12px;padding-top:18px;text-shadow:0 1px 4px rgba(60,20,0,.6);opacity:.95}
+.hud{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;text-shadow:0 2px 6px rgba(60,20,0,.55);padding:2px 4px 10px}
+.hud .pill{background:rgba(60,20,0,.35);border-radius:99px;padding:6px 12px;font-size:14px}
+.prompt{font-size:clamp(24px,7vw,32px);font-weight:900;line-height:1.15;text-align:center;padding:10px 4px 14px}
+.prompt small{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+.timer{height:12px;border-radius:99px;background:rgba(60,20,0,.12);overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4fb36b,#f0c43a 60%,#e8542b);border-radius:99px;transform-origin:left}
+.timer.low i{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{filter:brightness(1.3)}}
+.sec{float:right;font-size:13px;font-weight:800;opacity:.7;margin-top:-4px}
+form.ans{display:flex;gap:8px}
+.ans input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:700;padding:14px 14px;border-radius:14px;border:3px solid #e6cfaa;background:#fff;color:var(--ink);outline:none}
+.ans input:focus{border-color:var(--ochre)}
+.ans .btn{width:auto;padding:14px 20px;min-height:0}
+.msg{min-height:24px;margin-top:10px;font-weight:700;font-size:15px;text-align:center}
+.msg.bad{color:#b0301a}.msg.hint{color:#7a4a00}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.reveal{text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.badge{display:inline-block;padding:8px 16px;border-radius:99px;font-weight:900;color:#fff;font-size:18px;letter-spacing:.02em}
+.reveal .big{font-size:44px;font-weight:900;margin:8px 0 2px}
+.reveal .you{font-size:20px;font-weight:800}
+.reveal .top{margin:10px 0 14px;font-size:14px;opacity:.8}
+.t0{--c:var(--t0)}.t1{--c:var(--t1)}.t2{--c:var(--t2)}.t3{--c:var(--t3)}.t4{--c:var(--t4)}.t5{--c:var(--t5)}.tx{--c:#555}
+.badge{background:var(--c)}
+.t1 .badge,.badge.t1{color:#3a2a00}
+.t0 .badge,.badge.t0{color:#31343a}
+.road{position:relative;height:44px;margin-top:16px;border-radius:12px;background:rgba(60,20,0,.28);overflow:hidden}
+.road:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed rgba(255,255,255,.55)}
+.road .ute{position:absolute;bottom:3px;left:0;width:54px;transition:left .9s cubic-bezier(.3,.9,.3,1)}
+.road .km{position:absolute;right:8px;top:2px;font-size:11px;font-weight:800;color:#fff;opacity:.85}
+.modal{position:fixed;inset:0;background:rgba(30,10,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal.on{display:flex}
+.sheet{background:#fff8ee;width:100%;max-width:560px;max-height:92dvh;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 28px;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:26px;margin-bottom:10px}
+.sheet ol{padding-left:20px;margin:8px 0 14px;line-height:1.45}
+.tiers{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:8px 0 16px;font-weight:700}
+.tiers .badge{font-size:14px;padding:5px 11px}
+.tiers span.pts{text-align:right;font-weight:900}
+.result .score{font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 0 var(--ochre-d),0 8px 18px rgba(80,25,0,.45);text-align:center;line-height:1}
+.result .rank{text-align:center;color:#fff;font-weight:900;font-size:22px;margin:6px 0 2px;text-shadow:0 2px 8px rgba(80,25,0,.6)}
+.result .sub{text-align:center;color:#fff;font-weight:700;text-shadow:0 2px 6px rgba(80,25,0,.6);margin-bottom:12px}
+.squares{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.squares i{width:34px;height:34px;border-radius:8px;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.log{display:flex;flex-direction:column;gap:8px}
+.log .it{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px;border-left:8px solid var(--c)}
+.log .it .l{flex:1;min-width:0}
+.log .it b{display:block;font-size:15px}.log .it span{font-size:12.5px;opacity:.7;display:block}.log .it .best{opacity:.9;margin:2px 0 1px;font-weight:700}
+.log .it .p{font-weight:900;font-size:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b1a12;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+.mini{font-size:13px;opacity:.75}
+.linkbtn{background:none;border:0;color:#fff;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:8px;text-shadow:0 1px 4px rgba(60,20,0,.6)}
+@media (max-height:700px){.hero{padding-top:10px}.prompt{padding:4px 4px 8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.board h3{margin:0 0 10px;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.board ol{margin:0;padding:0;list-style:none}
+.board li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #ead9be;font-weight:700}
+.board li:last-child{border-bottom:0}
+.board .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .sc{font-weight:900;white-space:nowrap}
+.board form{display:flex;gap:8px;margin:0 0 12px}
+.board form input{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:700;padding:10px 12px;border-radius:12px;border:3px solid #e6cfaa;background:#fff;color:var(--ink);outline:none}
+.board form input:focus{border-color:var(--ochre)}
+.board form .btn{width:auto;padding:10px 14px;min-height:0;font-size:16px}
+.board .empty,.board .err{font-size:14px;opacity:.75;font-weight:700;text-align:center;padding:6px 0;margin:0}
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true">
+  <div id="sun"></div>
+  <svg viewBox="0 0 800 200" preserveAspectRatio="none">
+    <path style="fill:var(--land1,#b5502a)" d="M0 120 C60 90 110 100 170 118 L250 118 C262 96 275 90 300 90 L360 90 C380 90 392 100 402 118 C470 100 540 96 620 116 C690 130 750 110 800 100 L800 200 L0 200Z"/>
+    <path style="fill:var(--land2,#8a3a1c)" d="M0 160 C90 130 160 140 250 156 C340 170 420 140 520 142 C620 144 700 168 800 140 L800 200 L0 200Z"/>
+  </svg>
+</div>
+<main id="app">
+  <section id="home" class="screen on">
+    <div class="hero">
+      <div class="logo">BUNYIP<small>THE DAILY TREK</small></div>
+      <p class="tag">Name something Aussie. The rarer, the further you drive.</p>
+    </div>
+    <div class="stack">
+      <div class="card stats" id="stats"></div>
+      <button class="btn" id="btnDaily"></button>
+      <button class="btn alt" id="btnPractice">Trek on <small>Unlimited rounds, new questions every time</small></button>
+      <button class="btn ghost" id="btnChallenge" style="display:none"></button>
+      <button class="btn ghost" id="btnHow">How to play</button>
+    </div>
+    <div class="card board" id="homeBoard" hidden>
+      <h3>Today's trek board</h3>
+      <div id="homeBoardList"></div>
+    </div>
+    <p class="foot" id="foot">A fan-made Aussie word game. Rarity tiers are editorial estimates.</p>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="hud"><span class="pill" id="hudN">1 / 7</span><span class="pill" id="hudScore">0 pts &middot; 0 km</span></div>
+    <div class="card">
+      <div class="prompt"><small id="hudMode">Daily trek</small><span id="promptText"></span></div>
+      <span class="sec" id="sec"></span>
+      <div class="timer" id="timer"><i></i></div>
+      <div id="answerArea">
+        <form class="ans" id="ansForm" autocomplete="off">
+          <input id="ansInput" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Your answer">
+          <button class="btn" type="submit" id="goBtn">Go</button>
+        </form>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </div>
+      <div id="revealArea" style="display:none"></div>
+    </div>
+    <div class="road" aria-hidden="true">
+      <svg class="ute" id="ute" viewBox="0 0 54 30"><path d="M2 20 L2 14 L16 14 L20 6 L32 6 L36 14 L52 14 L52 20 Z" fill="#fff"/><path d="M20 8 L33 8 L35.5 13 L18 13Z" fill="#8ed0ef"/><rect x="37" y="11" width="14" height="3" fill="#e8dcc6"/><circle cx="13" cy="21" r="5" fill="#222"/><circle cx="13" cy="21" r="2" fill="#bbb"/><circle cx="42" cy="21" r="5" fill="#222"/><circle cx="42" cy="21" r="2" fill="#bbb"/></svg>
+      <span class="km" id="roadKm">0 km</span>
+    </div>
+  </section>
+
+  <section id="result" class="screen result">
+    <div style="padding:18px 0 4px">
+      <div class="sub" id="resTitle"></div>
+      <div class="score" id="resScore"></div>
+      <div class="sub" id="resKm"></div>
+      <div class="rank" id="resRank"></div>
+      <div class="squares" id="resSquares"></div>
+    </div>
+    <div class="stack">
+      <button class="btn" id="btnShare">Share my result</button>
+      <div class="row"><button class="btn alt" id="btnAgain">Trek on</button><button class="btn ghost" id="btnMate">Challenge a mate</button></div>
+      <div class="card log" id="resLog"></div>
+      <div class="card board" id="resBoard" hidden>
+        <h3>Today's trek board</h3>
+        <form id="boardForm" autocomplete="nickname" hidden>
+          <input id="boardName" type="text" maxlength="16" placeholder="Your name" aria-label="Your name for the board" autocomplete="nickname">
+          <button class="btn" type="submit" id="boardGo">Post it</button>
+        </form>
+        <p class="empty" id="boardPosted" hidden>You're on today's board.</p>
+        <div id="resBoardList"></div>
+      </div>
+      <button class="linkbtn" id="btnHome">Back to the homestead</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="how" role="dialog" aria-modal="true" aria-labelledby="howT">
+  <div class="sheet">
+    <h2 id="howT">How to play</h2>
+    <ol>
+      <li>Each trek has <b>7 prompts</b>, like <i>Name an Australian bird</i>.</li>
+      <li>You get <b>20 seconds</b> for each. Type one answer and hit Go.</li>
+      <li><b>Obvious answers score low. Rare ones score high.</b> Every point drives you 10 km further along the track.</li>
+      <li>If the game doesn't know your answer you'll hear "no echo". Try again, but the clock keeps ticking. If it spots a typo it will offer a fix, so hit Go again to lock it in.</li>
+      <li>Run out of time and that prompt scores zero. A safe answer beats an empty one.</li>
+      <li><b>Daily trek:</b> one go a day, same seven prompts for everyone. <b>Trek on:</b> unlimited practice rounds. Send a mate your round with <b>Challenge a mate</b>.</li>
+    </ol>
+    <div class="tiers" id="tierTable"></div>
+    <p class="mini" style="margin-bottom:14px">A perfect trek is 700 points, or 7,000 km. Beware the "Bit Cute" tier: the answer you think is clever but everyone else thinks of too. Each prompt’s One in a Bunyip pick is shown on the results screen at the end, next to your answer.</p>
+    <button class="btn" id="howClose">Let's go</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+/* Answer sets, generated from the curated lists. Six strings per category, ordered Tourist Trap -> One in a Bunyip.
+   Entries are comma separated; "Name|alias|alias". Tiers are editorial estimates of how often people think of an answer. */
+const CATS = [
+{id:"mammal", prompt:"Name a native Australian mammal", strip:[], t:[
+  "Kangaroo|roo, Koala|koala bear, Wombat, Platypus, Dingo, Tasmanian devil|tassie devil|devil, Echidna|spiny anteater, Wallaby",
+  "Quokka, Possum, Bilby, Numbat, Sugar glider, Flying fox|fruit bat, Quoll, Bandicoot, Thylacine|tasmanian tiger, Red kangaroo, Dugong",
+  "Brushtail possum, Ringtail possum, Wallaroo, Pademelon, Eastern grey kangaroo, Western grey kangaroo, Euro, Swamp wallaby, Bettong, Potoroo, Antechinus, Australian sea lion|sea lion, Australian fur seal|fur seal, Water rat|rakali, Ghost bat, Tree kangaroo, Rock wallaby, Red-necked wallaby, Common wombat|bare-nosed wombat, Eastern quoll, Spotted-tailed quoll, Long-nosed bandicoot, Greater glider, Feathertail glider, Yellow-bellied glider, Squirrel glider, Southern hairy-nosed wombat",
+  "Northern quoll, Western quoll|chuditch, Woylie|brush-tailed bettong, Boodie|burrowing bettong, Mala|rufous hare-wallaby, Spectacled flying fox, Grey-headed flying fox, Little red flying fox, Agile wallaby, Parma wallaby, Tammar wallaby, Yellow-footed rock-wallaby, Brush-tailed rock-wallaby, Black wallaroo, Antilopine kangaroo|antilopine wallaroo, Lumholtz's tree-kangaroo, Bennett's tree-kangaroo, Honey possum|noolbenger, Mountain pygmy possum, Eastern pygmy possum, Western pygmy possum, Leadbeater's possum, Striped possum, Fat-tailed dunnart, Dunnart, Mulgara, Spinifex hopping mouse|hopping mouse, Bush rat, Eastern barred bandicoot, Golden bandicoot, Southern brown bandicoot, Red-legged pademelon, Red-necked pademelon, Tasmanian pademelon, Northern hairy-nosed wombat, Eastern bettong, Tasmanian bettong, Long-footed potoroo, Long-nosed potoroo, Short-beaked echidna, Southern right whale",
+  "Kowari, Dibbler, Kultarr, Planigale, Ningaui, Marsupial mole|itjaritjari, Gilbert's potoroo, Julia Creek dunnart, Brush-tailed phascogale|tuan, Red-tailed phascogale, Pebble-mound mouse, Plains mouse, Long-haired rat, Western barred bandicoot, Pig-footed bandicoot, Spotted cuscus|common spotted cuscus, Green ringtail possum, Herbert River ringtail possum, Coppery brushtail possum, Mountain brushtail possum, Scaly-tailed possum, Banded hare-wallaby, Nabarlek, Monjon, Proserpine rock-wallaby, Bridled nailtail wallaby, Northern nailtail wallaby, Whiptail wallaby|pretty-face wallaby, Toolache wallaby, Brown antechinus, Fat-tailed antechinus, Yellow-footed antechinus, Swamp antechinus, Dusky antechinus, Water mouse|false water rat, Smoky mouse, Heath mouse, Delicate mouse, Prehensile-tailed rat",
+  "Central rock-rat, Bramble Cay melomys, Kangaroo Island dunnart, Butler's dunnart, Long-tailed planigale, Narrow-nosed planigale, Giant white-tailed rat, Golden-backed tree-rat, Fawn hopping-mouse, Dusky hopping-mouse, Mitchell's hopping-mouse, Eastern chestnut mouse, Western chestnut mouse, Forrest's mouse, Bolam's mouse, Ash-grey mouse, Sandy inland mouse"
+]},
+{id:"bird", prompt:"Name an Australian bird", strip:[], t:[
+  "Kookaburra|laughing kookaburra, Emu, Galah, Magpie|australian magpie, Cockatoo|sulphur-crested cockatoo, Rainbow lorikeet|lorikeet, Budgerigar|budgie, Ibis|bin chicken|australian white ibis, Pelican|australian pelican, Black swan",
+  "Cassowary, Lyrebird|superb lyrebird, Tawny frogmouth, Cockatiel, Little penguin|fairy penguin, Wedge-tailed eagle, Willie wagtail, Superb fairy-wren|fairy wren, Noisy miner, Brolga, Rainbow bee-eater, Magpie goose, Magpie-lark|peewee|mudlark",
+  "Australian brush-turkey|bush turkey|brush turkey, Australian king parrot|king parrot, Crimson rosella, Eastern rosella, Major Mitchell's cockatoo|pink cockatoo, Gang-gang cockatoo, Yellow-tailed black cockatoo, Red-tailed black cockatoo, Glossy black cockatoo, Palm cockatoo, Little corella, Long-billed corella, Corella, Sacred kingfisher, Azure kingfisher, Forest kingfisher, Blue-winged kookaburra, Spotted pardalote, Eastern spinebill, Satin bowerbird|bowerbird, Regent bowerbird, Powerful owl, Barking owl, Southern boobook|boobook, Masked lapwing|spur-winged plover|plover, Black-necked stork|jabiru, Comb-crested jacana|jacana, Straw-necked ibis, Royal spoonbill, White-faced heron, Pacific black duck, Australian wood duck|maned duck, Plumed whistling duck, Cape Barren goose, Australasian gannet|gannet, Osprey, Whistling kite, Black kite, Brahminy kite, Black-shouldered kite, Brown falcon, Peregrine falcon, Nankeen kestrel, Brown goshawk, White-bellied sea eagle|sea eagle, Little eagle, Noisy friarbird, Blue-faced honeyeater, Red wattlebird",
+  "Rufous whistler, Golden whistler, Olive-backed oriole|oriole, Figbird, Spangled drongo, Grey fantail, Rufous fantail, Eastern yellow robin, Flame robin, Scarlet robin, Australian raven, Little raven, Torresian crow, Pied currawong, Grey butcherbird, Pied butcherbird, Zebra finch, Gouldian finch, Red-browed finch, Diamond firetail, Red-rumped parrot, Eclectus parrot|eclectus, Malleefowl, Plains-wanderer, Night parrot, Orange-bellied parrot, Swift parrot, Ground parrot, Princess parrot, Regent parrot, Superb parrot, Mulga parrot, Bourke's parrot, Scarlet-chested parrot, Turquoise parrot, Elegant parrot, Golden-shouldered parrot, Hooded parrot, Regent honeyeater, Helmeted honeyeater, Painted honeyeater, Scarlet honeyeater, Bell miner, Yellow wattlebird, Little wattlebird, White-winged chough|chough, Apostlebird, Albert's lyrebird, Rufous scrub-bird",
+  "Noisy scrub-bird, Eastern bristlebird, Western bristlebird, Rufous bristlebird, Forty-spotted pardalote, Spotted bowerbird, Great bowerbird, Golden bowerbird, Tooth-billed bowerbird, Paradise riflebird|riflebird, Victoria's riflebird, Rufous owl, Masked owl, Sooty owl, Spotted nightjar, Australian owlet-nightjar|owlet-nightjar, Letter-winged kite, Square-tailed kite, Red goshawk, Grey goshawk, Spotted harrier, Swamp harrier, Freckled duck, Musk duck, Blue-billed duck, Pink-eared duck, Australian pratincole, Inland dotterel, Banded stilt, Red-necked avocet, Black-winged stilt, Painted snipe|australian painted snipe, Bush stone-curlew|bush thick-knee, Beach stone-curlew, Australian bustard|bustard, Mallee emu-wren, Southern emu-wren, Rufous-crowned emu-wren, Eyrean grasswren, Carpentarian grasswren, Kalkadoon grasswren",
+  "Striated grasswren, Thick-billed grasswren, Black grasswren, White-throated grasswren, Western whipbird, Chestnut-rumped heathwren, Southern scrub-robin, Pilotbird, Spotted quail-thrush, Cinnamon quail-thrush, Chiming wedgebill, Crimson chat, Orange chat, White-fronted chat, Gibberbird, Mistletoebird, Painted finch, Star finch, Crimson finch, Masked finch, Long-tailed finch, Plum-headed finch, Double-barred finch, Beautiful firetail, Red-eared firetail"
+]},
+{id:"place", prompt:"Name an Australian town or city", strip:[], t:[
+  "Sydney, Melbourne, Brisbane, Perth, Adelaide, Canberra, Hobart, Darwin, Gold Coast, Newcastle",
+  "Alice Springs, Cairns, Byron Bay, Broome, Townsville, Wollongong, Geelong, Coober Pedy, Kalgoorlie, Broken Hill, Launceston, Uluru|ayers rock, Fremantle",
+  "Toowoomba, Ballarat, Bendigo, Mildura, Albury, Wagga Wagga, Dubbo, Orange, Bathurst, Tamworth, Armidale, Coffs Harbour, Port Macquarie, Lismore, Grafton, Mackay, Rockhampton, Bundaberg, Gladstone, Hervey Bay, Gympie, Mount Isa, Longreach, Port Douglas, Cooktown, Katherine, Tennant Creek, Geraldton, Albany, Esperance, Port Hedland, Karratha, Exmouth, Kununurra, Mandurah, Busselton, Margaret River, Whyalla, Port Augusta, Port Lincoln, Mount Gambier, Victor Harbor, Burnie, Devonport, Wodonga, Shepparton, Warrnambool, Horsham, Echuca, Sunshine Coast, Noosa, Mooloolaba, Sale, Bairnsdale, Cowra, Goulburn, Cooma, Jindabyne, Thredbo, Mudgee, Nimbin, Weipa, Cape Tribulation, Airlie Beach, Bowen, Mission Beach",
+  "Birdsville, Oodnadatta, Marree, Innamincka, William Creek, Wilcannia, Bourke, Cobar, Lightning Ridge, Walgett, White Cliffs, Tibooburra, Winton, Cloncurry, Julia Creek, Burketown, Boulia, Quilpie, Thargomindah, Windorah, Hughenden, Normanton, Karumba, Camooweal, Daly Waters, Mataranka, Timber Creek, Halls Creek, Fitzroy Crossing, Derby, Wyndham, Marble Bar, Wiluna, Meekatharra, Leonora, Laverton, Norseman, Eucla, Ceduna, Streaky Bay, Laura, Coen, Bamaga, Thursday Island, Mapoon, Gundagai, Humpty Doo, Silverton, Beechworth, Yackandandah, Hill End, Gulgong, Hay, Balranald, Deniliquin, Tocumwal, Goondiwindi, Stanthorpe, Roma, Chinchilla, Cunnamulla, Charleville, Barcaldine, Blackall, Clermont, Charters Towers, Mareeba, Kuranda, Mossman, Tully, Innisfail, Atherton",
+  "Wittenoom, Useless Loop, Come By Chance, Nowhere Else, Wonglepong, Burnt Yards, Tom Price, Paraburdoo, Nullagine, Kellerberrin, Dalwallinu, Cue, Mount Magnet, Gnowangerup, Kambalda, Mingenew, Wyalkatchem, Nimmitabel, Bombala, Tilba, Eulo, Yowah, Hungerford, Jundah, Isisford, Aurukun, Napranum, Pormpuraaw, Kowanyama, Lockhart River, Mungindi, Wee Waa, Bonnie Doon, Kyabram, Wycheproof, Nhill, Dimboola, Ouyen, Underbool, Walpeup, Nundle, Nyngan, Narromine, Trangie, Tottenham, Condobolin, Tullamore, Gilgandra, Coonamble, Collarenebri, Brewarrina, Louth, Menindee, Wentworth, Pooncarie, Bogan Gate",
+  "Skardon River, Ooldea, Mundrabilla, Madura, Cocklebiddy, Balladonia, Coonana, Cundeelee, Gascoyne Junction, Mullewa, Pannawonica, Wickham, Onslow, Coral Bay, Kalumburu, Oombulgurri, Bidyadanga, Mulan, Balgo, Papunya, Hermannsburg, Wallace Rockhole, Titjikala, Mutitjulu, Kintore, Nyirripi, Yuendumu, Lajamanu, Borroloola, Ngukurr, Minjilang, Maningrida, Oenpelli, Gunbalanya, Nhulunbuy, Yirrkala, Galiwinku, Wadeye, Pirlangimpi, Milikapiti, Nguiu"
+]},
+{id:"slang", prompt:"Name an Aussie slang word or phrase", strip:[], t:[
+  "Mate, G'day|gday, Arvo, Barbie|bbq, Ute, Esky, Thongs, Servo, Brekkie, Fair dinkum|dinkum, No worries, Bogan",
+  "Strewth, Crikey, Ripper, Dunny, Bloke, Drongo, Larrikin, Stubby, Snag, Smoko, Bonza, Tucker",
+  "Hard yakka|yakka, True blue, Bludger, Chook, Daggy|dag, Lollies, Maccas, Sunnies, Doona, Ocker, Sickie|chuck a sickie, She'll be right, Tradie, Mozzie|mossie, Tinnie|tinny, Cuppa, Footy, Uni, Pressie, Chrissie|chrissy, Rellie|rellies, Bottle-o|bottleo, Sanger, Cozzie|cossie, Sook, Stoked, Spewin, Chunder, Ambo, Postie, Garbo, Sparky, Chippy, Truckie, Brickie, Bikie, Journo, Firie, Bevvy, Slab, Goon, Trackies|trackie dacks, Ankle biter, Rugrat, Ratbag, Mongrel, Dill, Dipstick, Nong, Wowser, Yobbo, Dropkick, Galah, Cobber, Billabong, Billy, Swag, Walkabout, Whinge, Barrack, Stickybeak, Heaps, Reckon, Rack off, Sheila, Bonzer, Grog, Shout",
+  "Happy as Larry, Chockers, Ropeable, Furphy, Dinky-di, Cark it, Chuck a u-ey|chuck a uey|chuck a uie, Pike out, Rapt, Cockie, Pozzie, Tall poppy, Chuck a wobbly, Give it a burl, Strine, Buckley's chance|buckleys, Bush telegraph, Banana bender, Mad as a cut snake, Fair suck of the sav, Dog's breakfast, Hooroo, Bluey, Nipper, Flannie, Gutful, Yonks, Bogged, Jumbuck, Cooee, Thingo, Daks, Dunny budgie",
+  "Flat out like a lizard drinking, Done like a dinner, Not the full quid, Fine as frog's hair, Sandgroper, Crow-eater, Apple-islander, Fairy floss, Dead horse, Cut lunch, Hoon, Squizz, Gander, Shark biscuit, Reg Grundies|reg grundys, Bag of fruit, Aussie salute, Kangaroos loose in the top paddock",
+  "Smoke-oh, Bunyip aristocracy, Cornstalk, Bush week, Tucker bag, Bush lawyer"
+]},
+{id:"sea", prompt:"Name a Great Barrier Reef or Australian sea creature", strip:[], t:[
+  "Clownfish|nemo|anemonefish, Shark, Green turtle|sea turtle|turtle, Dolphin, Humpback whale|whale, Stingray, Jellyfish, Octopus, Manta ray, Starfish|sea star, Dugong",
+  "Whale shark, Great white shark, Blue-ringed octopus, Box jellyfish, Giant clam, Moray eel, Cuttlefish, Seahorse, Parrotfish, Angelfish, Hammerhead shark, Tiger shark, Bull shark, Lionfish, Stonefish, Blue tang|dory, Pufferfish, Leafy seadragon, Weedy seadragon, Bluebottle|portuguese man o' war, Orca|killer whale, Blue whale, Nudibranch, Sea cucumber, Coral",
+  "Humphead wrasse|maori wrasse|napoleon wrasse, Grey reef shark, Whitetip reef shark, Blacktip reef shark, Reef shark, Hawksbill turtle, Loggerhead turtle, Leatherback turtle, Olive ridley turtle, Flatback turtle, Butterflyfish, Damselfish, Triggerfish, Boxfish, Cowfish, Batfish, Coral trout, Red emperor, Spanish mackerel, Giant trevally, Barracuda, Queenfish, Mahi-mahi, Black marlin|marlin, Sailfish, Tuna, Nautilus, Crown-of-thorns starfish, Grey nurse shark, Wobbegong",
+  "Port Jackson shark, Leopard shark|zebra shark, Irukandji jellyfish|irukandji, Cone snail, Olive sea snake, Staghorn coral, Brain coral, Emperor angelfish, Sperm whale, Southern right whale, Bottlenose dolphin, Spinner dolphin, Dwarf minke whale|minke whale, Cleaner wrasse, Moorish idol, Sweetlips, Spotted eagle ray, Blue-spotted stingray, Mantis shrimp, Lemon shark, Scalloped hammerhead, Great hammerhead, Silvertip shark, Mako shark|shortfin mako, Thresher shark, Potato cod|potato grouper, Bumphead parrotfish, Plate coral, Soft coral, Sea fan|gorgonian",
+  "Barrel sponge, Tube sponge, Feather star, Sea hare, Cowrie, Epaulette shark, Spanish dancer, Harlequin shrimp, Ghost pipefish, Pistol shrimp, Cleaner shrimp, Tropical rock lobster|painted crayfish|ornate rock lobster, Slipper lobster, Giant triton, Triton snail, Banded sea krait, Yellow-bellied sea snake, Turtle-headed sea snake, Australian snubfin dolphin|snubfin dolphin, Indo-Pacific humpback dolphin, Queensland grouper, Sea pen, Basket star, Pineapplefish, Sea apple",
+  "Sea pig, Blue dragon|glaucus, Clark's anemonefish, Pink anemonefish, Orange-fin anemonefish, Ribbon eel, Garden eel, Trumpetfish, Cornetfish, Stargazer, Blue sea star|linckia, Bêche-de-mer, Pearl oyster, Black-lip pearl oyster"
+]},
+{id:"water", prompt:"Name an Australian river or lake", strip:[" river"," creek","lake "], t:[
+  "Murray River|murray, Darling River|darling, Yarra River|yarra, Swan River|swan, Lake Eyre|kati thanda, Parramatta River|parramatta",
+  "Murrumbidgee River|murrumbidgee, Hawkesbury River|hawkesbury, Brisbane River, Torrens River|torrens, Derwent River|derwent, Lake Burley Griffin, Snowy River|snowy, Lake Hillier, Lake Argyle, Lake Macquarie, Lake Pedder, Tamar River|tamar, Cooper Creek, Lake Mungo",
+  "Lachlan River|lachlan, Macquarie River, Hunter River|hunter, Clarence River|clarence, Tweed River|tweed, Richmond River|richmond, Gordon River|gordon, Franklin River|franklin, Daly River|daly, Katherine River, Victoria River, Fitzroy River|fitzroy, Ord River|ord, Murchison River|murchison, Gascoyne River|gascoyne, Ashburton River|ashburton, Fortescue River|fortescue, Goulburn River|goulburn, Ovens River|ovens, Mitta Mitta River, Loddon River|loddon, Campaspe River|campaspe, Barwon River|barwon, Latrobe River|latrobe, Glenelg River|glenelg, Maribyrnong River|maribyrnong, Nepean River|nepean, Shoalhaven River|shoalhaven, Macleay River|macleay, Manning River, Mary River, Burnett River|burnett, Burdekin River|burdekin, Herbert River, Johnstone River, Daintree River, Barron River, Mitchell River, Gilbert River, Flinders River, Leichhardt River, Roper River",
+  "Adelaide River, Finke River|finke, Todd River|todd, Diamantina River|diamantina, Georgina River|georgina, Paroo River|paroo, Warrego River|warrego, Condamine River|condamine, Balonne River|balonne, Namoi River|namoi, Gwydir River|gwydir, Lake Torrens, Lake Gairdner, Lake Frome, Lake Alexandrina, Lake Eildon, Lake Hume, Lake Eucumbene, Lake Jindabyne, Lake George, Lake Tyrrell, Lake Wendouree, Lake Tinaroo, Lake Eacham, Lake Barrine, Lake Illawarra, Lake Mackay, Lake Disappointment, Great Lake, Lake St Clair, Lake Menindee, Embley River|embley, Wenlock River|wenlock, Archer River|archer, Pascoe River|pascoe, Jardine River|jardine, Mission River, Ducie River|ducie, Olive River, Lockhart River, Watson River, Normanby River",
+  "Palmer River|palmer, Annan River, Endeavour River|endeavour, Mulgrave River, Russell River, Tully River, Haughton River, Don River, Proserpine River, Pioneer River, Boyne River, Kolan River, Logan River|logan, Albert River, Nerang River, Tallebudgera Creek, Currumbin Creek, Brunswick River, Bellinger River, Nambucca River, Hastings River, Karuah River, Williams River, Paterson River, Colo River, Wollondilly River, Mulwaree River, Tumut River, Cudgegong River, Castlereagh River, Bogan River, Culgoa River, Lake Cargelligo, Lake Cowal, Lake Wallace",
+  "Lake Bonney, Lake Victoria, Lake Mulwala, Lake Hindmarsh, Lake Corangamite, Lake Wellington, Lake King, Lake Tyers, Skardon River|skardon, Lake Carnegie, Lake Dundas, Lake Ballard, Lake Moore, Lake Austin, Lake Barlee, Lake Cowan, Lake Lefroy, Lake Callabonna, Lake Blanche, Lake Yamma Yamma, Lake Buchanan, Lake Woods"
+]},
+{id:"island", prompt:"Name an Australian island", strip:[" island"," islands"], t:[
+  "Tasmania, Kangaroo Island, K'gari|Fraser Island, Rottnest Island, Phillip Island, Hamilton Island",
+  "Lord Howe Island, Magnetic Island, Whitsunday Island, Norfolk Island, Christmas Island, Cocos Islands|keeling islands|cocos keeling islands, Thursday Island, Bruny Island, Moreton Island, North Stradbroke Island|stradbroke island|minjerribah, Melville Island, Groote Eylandt, Dunk Island, Heron Island, Lizard Island, Bribie Island, Macquarie Island, Maria Island, Flinders Island, King Island, Hayman Island, Daydream Island",
+  "Bathurst Island, Mornington Island, Fitzroy Island, Hinchinbrook Island, Lady Elliot Island, Green Island, Lindeman Island, Orpheus Island, Cape Barren Island, French Island, Churchill Island, Palm Island, Curtis Island, Great Keppel Island, Brampton Island, Long Island, South Molle Island, Cockatoo Island, Garden Island, Dirk Hartog Island, Barrow Island, Heard Island",
+  "Montague Island, Broughton Island, Lion Island, Dangar Island, Horn Island, Prince of Wales Island, Hook Island, Bedarra Island, Raine Island, Murray Island|mer island, Badu Island, Saibai Island, Boigu Island, Mabuiag Island, Possession Island, Albany Island, Rosemary Island, Bernier Island, Dorre Island, Thistle Island, Wardang Island, Wedge Island",
+  "Willis Island, McDonald Islands, Snake Island, Pearson Island, Schouten Island, Tasman Island, Betsey Island, Deal Island, Hogan Island, Sarah Island, Maatsuyker Island, Montebello Islands, Houtman Abrolhos|abrolhos islands, Wessel Islands, Mud Island, Lady Musgrave Island, Wilson Island, Fairfax Island, Masthead Island",
+  "North West Island, Tryon Island, One Tree Island, Wreck Island, Frankland Islands, Low Isles, Pipon Islands, Haggerstone Island, Cairncross Island, Restoration Island, Hannibal Islands"
+]},
+{id:"park", prompt:"Name an Australian national park", strip:[" national park"], t:[
+  "Kakadu, Uluru-Kata Tjuta|uluru, Blue Mountains, Daintree, Wilsons Promontory|the prom|wilsons prom, Grampians|gariwerd, Royal National Park|royal",
+  "Litchfield, Nitmiluk|katherine gorge, Karijini, Purnululu|bungle bungles, Freycinet, Kosciuszko, Flinders Ranges, Lamington, Kings Canyon|watarrka, Cradle Mountain, Ku-ring-gai Chase, Great Otway|otways, Noosa, Port Campbell",
+  "Booderee, Wollemi, Morton, Nambung|pinnacles, Fitzgerald River, Cape Range, Stirling Range, Walpole-Nornalup, Mungo|lake mungo, Mutawintji, Kinchega, Sturt, Springbrook, Girraween, Carnarvon, Eungella, Blackdown Tableland, Bunya Mountains, Great Sandy|fraser island|kgari, Cape Hillsborough, Mount Field, Croajingolong, Alpine, Mount Buffalo, Wyperfeld, Hattah-Kulkyne, Little Desert, Coorong, Innes, Flinders Chase, Gammon Ranges, Barrington Tops, Dorrigo, Gibraltar Range, Nightcap, Border Ranges, Cape Melville",
+  "Lakefield|rinyirru, Iron Range|kutini-payamu, Jardine River, Keep River, West MacDonnell|tjoritja, Finke Gorge, Boodjamulla|lawn hill, Mount Barney, Tamborine, Wooroonooran, Chillagoe-Mungana, Undara Volcanic, Hinchinbrook Island, Whitsunday Islands, Nattai, Kanangra-Boyd, Bouddi, Brisbane Water, Dharug, Yengo, Mount Kaputar, Warrumbungle, Oxley Wild Rivers, Washpool, Yuraygir, Myall Lakes, Tomaree, Mimosa Rocks, Deua, Wadbilliga, Namadgi, Mount Remarkable, Coffin Bay, Lincoln, Nullarbor, Cape Le Grand",
+  "Cape Arid, Kalbarri, Francois Peron, Mirima, Judbarra|gregory, Elsey, Limmen, Garig Gunak Barlu|gurig, Hann Tableland, Girringun, Lumholtz, Barron Gorge, Crater Lakes, Eubenangee Swamp, Paluma Range, Djiru, Lama Lama, Great Basalt Wall, Porcupine Gorge, Welford, Currawinya, Idalia, Expedition, Salvator Rosa, Isla Gorge, Cania Gorge, Kroombit Tops, Deepwater, Byfield",
+  "Cape Palmerston, Conway, Bowling Green Bay, Mount Windsor, Mount Aberdeen, Mount William, Maria Island, Narawntapu, Rocky Cape, Savage River, Walls of Jerusalem, Hartz Mountains, Southwest, Douglas-Apsley, Ben Lomond, Mole Creek Karst, Franklin-Gordon Wild Rivers"
+]},
+{id:"food", prompt:"Name an Australian food, snack or drink", strip:[], t:[
+  "Vegemite, Meat pie|pie, Lamington, Tim Tam, Pavlova|pav, Sausage roll, Anzac biscuit, Sausage sizzle|snag, Fish and chips, Barramundi",
+  "Chiko Roll, Fairy bread, Damper, Minties, Cherry Ripe, Iced VoVo, Golden Gaytime|gaytime, Milo, Weet-Bix, Chicken parma|parma|parmi, Violet Crumble, Bundaberg Ginger Beer|ginger beer, Flat white, Kangaroo, Crocodile, Macadamia|macadamia nut, Witchetty grub, Bush tucker",
+  "Freddo Frog|freddo, Fantales, Jaffas, Paddle Pop, Bubble O'Bill, Zooper Dooper, Splice, Frog cake, Hedgehog slice, Neenish tart, Vanilla slice|snot block, Honey joys, Cheesymite scroll|vegemite scroll, Dim sim|dimmie, Chicken salt, Twisties, Burger Rings, Cheezels, Arnott's Shapes|shapes, Tiny Teddies, Scotch Finger, Monte Carlo, Yabby, Moreton Bay bug, Balmain bug, Sydney rock oyster, Lemon myrtle, Wattleseed, Finger lime, Quandong, Davidson plum, Kakadu plum, Bunya nut, Bush tomato, Pepperberry|native pepper, Muntries, Warrigal greens, Saltbush, Long black, Bundy and Coke|bundy, Fruit Tingles, Hundreds and thousands, Chokito, Choc Wedge, Sunnyboy, Peters Drumstick|drumstick, Fairy floss",
+  "Dagwood dog|pluto pup, Peach Melba, Pie floater, Magic coffee|magic, Piccolo latte|piccolo, Chocolate crackle|choc crackle, Caramel slice, Jelly slice, Coconut ice, Rocky road, Rum ball, Lamb's fry, Lemon lime and bitters, Kangaroo tail soup, Cheese and Vegemite sandwich, Anzac tile, Cottees cordial|cordial, Kirks Creaming Soda|creaming soda, Passiona",
+  "Lemon aspen, Anise myrtle|aniseed myrtle, Riberry, Midyim, Karkalla|pigface, Sandpaper fig, Bush banana, Illawarra plum, Yam daisy|murnong, Lilly pilly|lillypilly, Mountain pepper, Desert lime, Desert raisin|akudjura, Kangaroo apple, Gubinge, Boab nut",
+  "Sea parsley, Sea celery, Native thyme, Native mint, Bush raisin, Cinnamon myrtle, Native ginger, Ruby saltbush"
+]},
+{id:"pm", prompt:"Name an Australian Prime Minister", strip:[], t:[
+  "Anthony Albanese|albanese|albo, Scott Morrison|morrison|scomo, Malcolm Turnbull|turnbull, Tony Abbott|abbott, Kevin Rudd|rudd, Julia Gillard|gillard, John Howard|howard, Paul Keating|keating, Bob Hawke|hawke, Gough Whitlam|whitlam|gough",
+  "Robert Menzies|menzies|bob menzies, Malcolm Fraser|fraser, Harold Holt|holt, John Curtin|curtin, Edmund Barton|barton",
+  "Ben Chifley|chifley, John Gorton|gorton, William McMahon|mcmahon|billy mcmahon, Alfred Deakin|deakin, Billy Hughes|hughes|william hughes, Joseph Lyons|lyons|joe lyons, Stanley Bruce|bruce, James Scullin|scullin",
+  "Andrew Fisher|fisher, Chris Watson|watson, George Reid|reid, Joseph Cook|cook, Earle Page|page",
+  "Arthur Fadden|fadden, John McEwen|mcewen",
+  "Frank Forde|forde"
+]},
+{id:"plant", prompt:"Name an Australian native tree or plant", strip:[], t:[
+  "Eucalyptus|gum tree|gum, Wattle|acacia, Banksia, Bottlebrush|callistemon, Waratah, Kangaroo paw, Grevillea",
+  "Grass tree|xanthorrhoea|blackboy, Boab, Macadamia, Tea tree|melaleuca, Paperbark, Ghost gum, River red gum, Golden wattle, Flannel flower, Sturt's desert pea|desert pea, Wollemi pine, Bunya pine, Norfolk Island pine, Spinifex, Saltbush, Mulga, Mallee, Casuarina|she-oak|sheoak, Moreton Bay fig",
+  "Hoop pine, Huon pine, Snow gum, Blue gum, Mountain ash, Karri, Jarrah, Tuart, Marri, Wandoo, Sugar gum, Spotted gum, Lemon-scented gum, Scribbly gum, Blackbutt, Bloodwood, Ironbark, Stringybark, Coolabah, Angophora|smooth-barked apple, Flooded gum, Silky oak, Red cedar, Kauri|kauri pine, Turpentine, Tallowwood, Brush box, Port Jackson fig, Illawarra flame tree|flame tree",
+  "Queensland bottle tree|bottle tree, Kurrajong, Quandong, Desert oak, Cabbage tree palm, Bangalow palm, Cycad, Macrozamia, Burrawang, Tree fern, Gymea lily, Christmas bush, Geraldton wax, Pigface, Old man banksia, Hakea, Leptospermum, Correa, Boronia, Emu bush|eremophila, Everlasting daisy|paper daisy, Silver wattle, Black wattle, Blackwood, Sandalwood, Lemon myrtle, Lilly pilly, Hibbertia|guinea flower, Kangaroo apple",
+  "Native violet, Running postman, Happy wanderer|hardenbergia, Wonga wonga vine|wonga vine, Zamia palm, Bull banksia, Coast banksia, Gympie-Gympie|stinging tree|gympie gympie, Antarctic beech, Myrtle beech, Leatherwood, King Billy pine, Pencil pine, Celery-top pine, Swamp mahogany, Gidgee, Witchetty bush, Kapok bush, Quinine bush, Mulla mulla, Sturt's desert rose|desert rose, Western Australian Christmas tree|nuytsia|christmas tree, Wollemia, Ooline",
+  "Red mahogany, Cadaghi, Mountain devil, Drumsticks, Swamp banksia, Candle banksia, Scarlet banksia, Hairpin banksia, Orange banksia, Firewheel tree, Tuckeroo, Pink bloodwood, Snakebush"
+]},
+{id:"reptile", prompt:"Name an Australian reptile or frog", strip:[], t:[
+  "Saltwater crocodile|saltie|crocodile|croc, Freshwater crocodile|freshie, Goanna, Frilled-neck lizard|frilled lizard|frillie, Bearded dragon, Blue-tongue lizard|bluetongue|blue tongue|bluey|eastern blue-tongue, Eastern brown snake|brown snake, Tiger snake, Taipan, Carpet python|python, Cane toad, Green tree frog",
+  "Thorny devil|moloch, Shingleback|sleepy lizard|stumpy tail, Inland taipan|fierce snake, King brown snake|mulga snake, Death adder, Red-bellied black snake|black snake, Coastal taipan, Olive python, Diamond python, Lace monitor, Perentie, Eastern water dragon|water dragon, Jacky dragon",
+  "Water python, Woma python|woma, Black-headed python, Children's python, Spotted python, Stimson's python, Amethystine python|scrub python, Green tree python, Golden tree snake, Common tree snake, Keelback, Red-eyed tree frog, Striped marsh frog, Corroboree frog|southern corroboree frog, Pobblebonk|banjo frog, Growling grass frog, Water-holding frog, Snake-necked turtle|long-necked turtle, Mary River turtle, Pig-nosed turtle",
+  "Fitzroy River turtle, Leaf-tailed gecko|satanic leaf-tailed gecko, Barking gecko, Velvet gecko, Gidgee skink, Pink-tongued skink, Blotched blue-tongue, Central bearded dragon, Eastern bearded dragon, Pygmy bearded dragon, Military dragon, Ring-tailed dragon, Gould's goanna|sand goanna, Heath monitor, Spotted tree monitor, Mertens' water monitor, Yellow-spotted monitor, Argus monitor, Olive sea snake, Yellow-bellied sea snake",
+  "Macquarie turtle, Banded sea krait, Turtle-headed sea snake, Broad-headed snake, Pale-headed snake, Bandy-bandy, Marsh snake, Rough-scaled snake, Eastern small-eyed snake, Curl snake, Ornate crevice-dragon, Mallee dragon, Marbled velvet gecko, Thick-tailed gecko, Knob-tailed gecko, Burton's legless lizard, Common scaly-foot",
+  "Western blue-tongue, Centralian blue-tongue, Cunningham's skink, Land mullet, Eastern water skink, Prickly forest skink, Slater's skink, Pilbara olive python"
+]},
+{id:"beach", prompt:"Name an Australian beach", strip:[" beach"], t:[
+  "Bondi Beach|bondi, Manly Beach|manly, Surfers Paradise, Bells Beach, Cottesloe Beach|cottesloe, Whitehaven Beach|whitehaven, Coogee Beach|coogee",
+  "Cable Beach, Bronte Beach, Cronulla Beach, Collaroy Beach, Narrabeen Beach, Palm Beach, Dee Why Beach, Maroubra Beach, Burleigh Heads, Noosa Main Beach|noosa, Hyams Beach, Wineglass Bay, Four Mile Beach, Lucky Bay, Glenelg Beach, St Kilda Beach, Torquay Beach, Currumbin Beach, Kirra Beach, Coolangatta, Mooloolaba Beach, Scarborough Beach, Tamarama Beach, Freshwater Beach, Curl Curl Beach, Avalon Beach, Whale Beach, Newport Beach",
+  "Clovelly Beach, Balmoral Beach, Shelly Beach, Long Reef Beach, Warriewood Beach, Mona Vale Beach, Bilgola Beach, Broadbeach, Mermaid Beach, Main Beach, Snapper Rocks, Alexandra Headland, Coolum Beach, Maroochydore Beach, Lorne Beach, Apollo Bay Beach, Portsea Beach, Sorrento Back Beach, Jan Juc Beach, Woolamai Beach, Brighton Beach, Trigg Beach, City Beach, Leighton Beach, Turquoise Bay, Coral Bay, Hamelin Bay, Yallingup Beach, Smiths Beach, Surfers Point, Twilight Beach",
+  "Henley Beach, Port Willunga Beach, Seacliff Beach, Maslin Beach, Bay of Fires, Binalong Bay, Friendly Beaches, Boat Harbour Beach, Mindil Beach, Casuarina Beach, Etty Bay, Mission Beach, Cape Tribulation, Rainbow Beach, Teewah Beach, Seventy Five Mile Beach|75 mile beach, Palm Cove, Trinity Beach, Harbour Beach, Bargara Beach, Kingscliff Beach, Tallow Beach, The Pass, Wategos Beach, Merewether Beach, Bar Beach, Nobbys Beach, Era Beach, Garie Beach, Wattamolla Beach, Burning Palms Beach",
+  "Bulli Beach, Austinmer Beach, Thirroul Beach, Stanwell Park Beach, Bombo Beach, Werri Beach, Gerroa Beach, Jones Beach, Boomerang Beach, Pretty Beach, Blueys Beach, Seal Rocks, Lighthouse Beach, One Mile Beach, Greens Pool, Hellfire Bay, Cheynes Beach, Ninety Mile Beach, Eighty Mile Beach, Meelup Beach, Bunker Bay, Eagle Bay, Cow Bay, Noah Beach, Myall Beach, Thornton Beach",
+  "Cooya Beach, Wonga Beach, Oak Beach, Ellis Beach, Clifton Beach, Kewarra Beach, Machans Beach, Holloways Beach, Chilli Beach, Finch Bay, Birubi Beach, Stockton Beach, Zenith Beach, Fingal Bay, Samurai Beach"
+]}
+];
+
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var TIERS=[
+ {n:'Tourist Trap',p:10,e:'\u2B1C'},
+ {n:'Bit Cute',p:15,e:'\uD83D\uDFE8'},
+ {n:'Local',p:30,e:'\uD83D\uDFE9'},
+ {n:'Little Rippa',p:55,e:'\uD83D\uDFE6'},
+ {n:'Fair Dinkum',p:80,e:'\uD83D\uDFEA'},
+ {n:'One in a Bunyip',p:100,e:'\uD83D\uDFE7'}
+];
+var TIMEOUT_E='\u2B1B', SECS=20, N_PROMPTS=7, MAX=700, KM_PER_PT=10, EPOCH=Date.UTC(2026,11,1);
+var RANKS=[[0,'Backyard Tourist'],[151,'Weekend Warrior'],[251,'Road Tripper'],[351,'Outback Local'],[451,'Station Hand'],[551,'Bush Legend'],[651,'Bunyip Whisperer']];
+var STAGES=[
+ {a:'#ffd9a0',b:'#ff9f6b',l1:'#b5502a',l2:'#8a3a1c',x:'12%',y:'66%',o:1},
+ {a:'#ffeec2',b:'#9fd8ff',l1:'#c05a30',l2:'#92401f',x:'24%',y:'42%',o:1},
+ {a:'#cdeaff',b:'#6fb8f0',l1:'#c8643a',l2:'#9a4624',x:'38%',y:'26%',o:1},
+ {a:'#bfe3ff',b:'#5aa9e6',l1:'#c9683c',l2:'#9b4825',x:'52%',y:'18%',o:1},
+ {a:'#cde7ff',b:'#7fb7e8',l1:'#c8643a',l2:'#9a4624',x:'66%',y:'26%',o:1},
+ {a:'#ffe0a3',b:'#ffa05a',l1:'#b85430',l2:'#8a3a1c',x:'80%',y:'46%',o:1},
+ {a:'#ffa56e',b:'#c8465a',l1:'#8a3a30',l2:'#5e2420',x:'90%',y:'68%',o:1},
+ {a:'#5b3a8a',b:'#1c1f4a',l1:'#3a2438',l2:'#22142a',x:'96%',y:'90%',o:0}
+];
+
+/* ---------- text matching ---------- */
+function tokens(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/['\u2019`]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean)}
+function norm(s){var t=tokens(s);if(t.length>1&&(t[0]==='the'||t[0]==='a'||t[0]==='an'))t.shift();return t.join('')}
+function lev(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=b.length;j++)prev[j]=j;
+  for(i=1;i<=a.length;i++){
+    cur[0]=i;var rowMin=cur[0];
+    for(j=1;j<=b.length;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1));
+      if(cur[j]<rowMin)rowMin=cur[j];
+    }
+    if(rowMin>max)return max+1;
+    var t=prev;prev=cur;cur=t;
+  }
+  return prev[b.length];
+}
+var INDEX={};
+function build(){
+  CATS.forEach(function(c){
+    var map={},extra=[],list=[];
+    c.byId=true;
+    c.t.forEach(function(s,ti){
+      s.split(',').forEach(function(e){
+        e=e.trim();if(!e)return;
+        var parts=e.split('|'),name=parts[0].trim();
+        if(ti===5||ti===4)(c.rare=c.rare||[]).push(name);
+        if(ti===5)(c.top=c.top||[]).push(name);
+        parts.forEach(function(p){
+          var k=norm(p);if(k&&!(k in map)){map[k]={t:ti,n:name};}
+        });
+        var low=name.toLowerCase();
+        (c.strip||[]).forEach(function(st){
+          var v=null;
+          if(st.charAt(0)===' '&&low.slice(-st.length)===st)v=name.slice(0,name.length-st.length);
+          else if(st.charAt(st.length-1)===' '&&low.indexOf(st)===0)v=name.slice(st.length);
+          if(v)extra.push([norm(v),{t:ti,n:name}]);
+        });
+      });
+    });
+    extra.forEach(function(x){if(x[0]&&!(x[0] in map))map[x[0]]=x[1]});
+    for(var k in map)list.push([k,map[k]]);
+    INDEX[c.id]={map:map,list:list,cat:c};
+  });
+}
+function lookup(catId,text){
+  var ix=INDEX[catId],k=norm(text);
+  if(!k)return {kind:'empty'};
+  var tries=[k];
+  if(k.slice(-2)==='es')tries.push(k.slice(0,-2));
+  if(k.slice(-1)==='s')tries.push(k.slice(0,-1));
+  for(var i=0;i<tries.length;i++){if(ix.map[tries[i]])return {kind:'hit',e:ix.map[tries[i]]}}
+  var max=k.length>=10?2:(k.length>=5?1:0);
+  if(max){
+    var best=null,bd=99;
+    ix.list.forEach(function(it){var d=lev(k,it[0],max);if(d<bd){bd=d;best=it[1]}});
+    if(best&&bd<=max)return {kind:'fuzzy',e:best};
+  }
+  return {kind:'none'};
+}
+
+/* ---------- seeded rounds ---------- */
+function hash(s){var h=1779033703^s.length;for(var i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^=h>>>16)>>>0}
+function rng(seed){var a=hash(seed);return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeRound(seed){
+  var r=rng(seed),ids=CATS.map(function(c){return c.id});
+  for(var i=ids.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=ids[i];ids[i]=ids[j];ids[j]=t}
+  return ids.slice(0,N_PROMPTS);
+}
+function topPick(seed,catId){var c=INDEX[catId].cat,r=rng(seed+'|'+catId);return c.top[Math.floor(r()*c.top.length)]}
+
+/* ---------- storage ---------- */
+var KEY='bunyip.v1',mem=null;
+function load(){
+  if(mem)return mem;
+  try{mem=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){mem=null}
+  if(!mem||typeof mem!=='object')mem={daily:{},stats:{played:0,best:0,streak:0,lastDaily:null}};
+  return mem;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+function pad(n){return (n<10?'0':'')+n}
+function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dailyNo(d){d=d||new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)+1}
+function fmt(n){return n.toLocaleString('en-AU')}
+function rankFor(p){var r=RANKS[0][1];RANKS.forEach(function(x){if(p>=x[0])r=x[1]});return r}
+
+/* ---------- UI helpers ---------- */
+var screens=['home','play','result'];
+function show(id){screens.forEach(function(s){$('#'+s).classList.toggle('on',s===id)});window.scrollTo(0,0)}
+function stage(i){
+  var s=STAGES[Math.max(0,Math.min(STAGES.length-1,i))],st=document.documentElement.style;
+  st.setProperty('--sky1',s.a);st.setProperty('--sky2',s.b);st.setProperty('--land1',s.l1);st.setProperty('--land2',s.l2);
+  st.setProperty('--sun-x',s.x);st.setProperty('--sun-y',s.y);$('#sun').style.opacity=s.o;
+}
+var toastT;
+function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2200)}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+/* ---------- game state ---------- */
+var S=null,timerId=null;
+function startRound(mode,seed){
+  var ids=makeRound(seed);
+  S={mode:mode,seed:seed,ids:ids,i:0,res:[],score:0,phase:'idle',lock:0};
+  show('play');showPrompt();
+}
+function modeLabel(){return S.mode==='daily'?'Daily trek #'+dailyNo():(S.mode==='mate'?'Mate\u2019s challenge':'Trek on')}
+function showPrompt(){
+  var id=S.ids[S.i],cat=INDEX[id].cat;
+  stage(S.i);
+  $('#hudN').textContent=(S.i+1)+' / '+N_PROMPTS;
+  $('#hudMode').textContent=modeLabel();
+  $('#promptText').textContent=cat.prompt;
+  $('#answerArea').style.display='';$('#revealArea').style.display='none';$('#revealArea').textContent='';
+  var inp=$('#ansInput');inp.value='';inp.disabled=false;$('#goBtn').disabled=false;
+  setMsg('','');updateHud(S.score);
+  var bar=$('#timer');bar.style.visibility='';$('#sec').style.visibility='';bar.classList.remove('low');bar.firstElementChild.style.transform='scaleX(1)';$('#sec').textContent=SECS+'s';
+  S.phase='wait';S.attempts=0;
+  clearInterval(timerId);
+  var t0=performance.now()+700;
+  S.deadline=t0+SECS*1000;
+  timerId=setInterval(tick,100);
+  setTimeout(function(){try{inp.focus({preventScroll:true})}catch(e){}},50);
+}
+function tick(){
+  var now=performance.now();
+  if(S.phase==='wait'){if(now>=S.deadline-SECS*1000)S.phase='run';else return}
+  if(S.phase!=='run')return;
+  var left=Math.max(0,S.deadline-now),f=left/(SECS*1000);
+  $('#timer').firstElementChild.style.transform='scaleX('+f+')';
+  $('#timer').classList.toggle('low',left<5000);
+  $('#sec').textContent=Math.ceil(left/1000)+'s';
+  if(left<=0)finishPrompt(null,null);
+}
+function setMsg(t,c){var m=$('#msg');m.textContent=t;m.className='msg '+(c||'')}
+function updateHud(score,km){$('#hudScore').textContent=score+' pts \u00B7 '+fmt(score*KM_PER_PT)+' km';$('#roadKm').textContent=fmt(score*KM_PER_PT)+' km';
+  $('#ute').style.left='calc((100% - 54px) * '+Math.min(1,score/MAX)+')'}
+function submit(e){
+  if(e)e.preventDefault();
+  if(S.phase!=='run'&&S.phase!=='wait')return;
+  var inp=$('#ansInput'),txt=inp.value.trim();
+  if(!txt){setMsg('Type something, mate.','hint');return}
+  var id=S.ids[S.i],r=lookup(id,txt);
+  if(r.kind==='hit'){finishPrompt(r.e,txt);return}
+  if(r.kind==='fuzzy'){inp.value=r.e.n;setMsg('Did you mean \u201C'+r.e.n+'\u201D? Hit Go to lock it in.','hint');return}
+  S.attempts++;
+  setMsg('No echo \u2013 the bush telegraph doesn\u2019t know that one. Try another!','bad');
+  var f=$('#ansForm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');buzz(60);
+  inp.select();
+}
+function finishPrompt(entry,typed){
+  if(S.phase==='reveal')return;
+  S.phase='reveal';clearInterval(timerId);
+  var id=S.ids[S.i],cat=INDEX[id].cat,top=topPick(S.seed,id);
+  var item=entry?{cat:id,tier:entry.t,pts:TIERS[entry.t].p,answer:entry.n,top:top}:{cat:id,tier:-1,pts:0,answer:'',top:top};
+  S.res.push(item);S.score+=item.pts;
+  $('#ansInput').disabled=true;$('#goBtn').disabled=true;
+  $('#answerArea').style.display='none';$('#timer').style.visibility='hidden';$('#sec').style.visibility='hidden';
+  var box=$('#revealArea');box.style.display='';box.textContent='';
+  var wrap=el('div','reveal '+(entry?'t'+entry.t:'tx'));
+  var badge=el('span','badge '+(entry?'t'+entry.t:'tx'),entry?TIERS[entry.t].n:'Time\u2019s up');
+  wrap.appendChild(badge);
+  wrap.appendChild(el('div','big','+'+item.pts));
+  if(entry)wrap.appendChild(el('div','you',entry.n));
+  else wrap.appendChild(el('div','you','No answer, no kilometres.'));
+  var last=S.i===N_PROMPTS-1;
+  var nb=el('button','btn',last?'See my trek':'Next prompt');nb.id='nextBtn';nb.type='button';
+  nb.addEventListener('click',next);wrap.appendChild(nb);
+  box.appendChild(wrap);
+  updateHud(S.score);
+  S.lock=performance.now()+350;
+  if(entry&&entry.t>=4)buzz([40,40,80]);else buzz(30);
+  setTimeout(function(){try{nb.focus({preventScroll:true})}catch(e){}},60);
+}
+function next(){
+  if(S.phase!=='reveal'||performance.now()<S.lock)return;
+  if(S.i<N_PROMPTS-1){S.i++;showPrompt()}else finishRound();
+}
+function finishRound(){
+  var d=load(),st=d.stats;
+  var rec={mode:S.mode,seed:S.seed,score:S.score,res:S.res,no:S.mode==='daily'?dailyNo():null};
+  if(S.mode==='daily'){
+    var key=todayKey(),y=new Date();y.setDate(y.getDate()-1);
+    st.streak=(st.lastDaily===todayKey(y))?(st.streak||0)+1:1;st.lastDaily=key;
+    d.daily[key]=rec;
+  }
+  st.played=(st.played||0)+1;if(S.score>(st.best||0))st.best=S.score;
+  save();renderResult(rec);
+}
+function squares(res){return res.map(function(r){return r.tier<0?TIMEOUT_E:TIERS[r.tier].e}).join('')}
+function renderResult(rec){
+  stage(7);show('result');S=S&&S.res===rec.res?S:{mode:rec.mode,seed:rec.seed,ids:rec.res.map(function(r){return r.cat}),res:rec.res,score:rec.score,phase:'done'};
+  S.rec=rec;
+  $('#resTitle').textContent=rec.mode==='daily'?'Daily trek #'+rec.no:(rec.mode==='mate'?'Mate\u2019s challenge':'Trek on');
+  $('#resScore').textContent=rec.score+' / '+MAX;
+  $('#resKm').textContent=fmt(rec.score*KM_PER_PT)+' km on the odometer';
+  $('#resRank').textContent=rankFor(rec.score);
+  var sq=$('#resSquares');sq.textContent='';
+  rec.res.forEach(function(r){var i=el('i');i.className=r.tier<0?'tx':'t'+r.tier;i.setAttribute('title',r.tier<0?'Timed out':TIERS[r.tier].n);sq.appendChild(i)});
+  var log=$('#resLog');log.textContent='';
+  rec.res.forEach(function(r){
+    var c=INDEX[r.cat].cat,it=el('div','it '+(r.tier<0?'tx':'t'+r.tier)),l=el('div','l');
+    l.appendChild(el('b',null,r.tier<0?'(timed out)':r.answer));
+    l.appendChild(el('span','best','One in a Bunyip: '+r.top));
+    l.appendChild(el('span',null,(function(t){return t.charAt(0).toUpperCase()+t.slice(1)})(c.prompt.replace(/^Name (an?|the) /,''))+' \u00B7 '+(r.tier<0?'Time\u2019s up':TIERS[r.tier].n)));
+    it.appendChild(l);it.appendChild(el('div','p','+'+r.pts));log.appendChild(it);
+  });
+  $('#btnMate').style.display=rec.mode==='daily'?'none':'';
+  paintResultBoard(rec);
+}
+function baseUrl(){return /^https?:/.test(location.protocol)?location.origin+location.pathname:''}
+function shareText(rec){
+  var head=rec.mode==='daily'?'BUNYIP Daily #'+rec.no:'BUNYIP trek '+rec.seed;
+  var t=head+' \uD83D\uDEFB\n'+rec.score+'/'+MAX+' pts \u00B7 '+fmt(rec.score*KM_PER_PT)+' km \u00B7 '+rankFor(rec.score)+'\n'+squares(rec.res);
+  var u=baseUrl();
+  if(u)t+='\n'+(rec.mode==='daily'?u:u+'#c='+rec.seed);
+  return t;
+}
+function copy(text,okMsg){
+  function fallback(){var ta=el('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);toast(ok?okMsg:'Copy failed \u2013 select and copy manually')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast(okMsg)},fallback)}else fallback();
+}
+function share(text,okMsg){
+  if(navigator.share&&/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)){navigator.share({text:text}).catch(function(err){if(err&&err.name!=='AbortError')copy(text,okMsg)})}
+  else copy(text,okMsg);
+}
+
+
+/* ---------- optional Supabase leaderboard ---------- */
+function cfg(){
+  var c=window.BUNYIP_CONFIG||{},url=(c.SUPABASE_URL||'').trim().replace(/\/$/,''),key=(c.SUPABASE_ANON_KEY||'').trim();
+  if(!url||!key)return null;
+  if(url.indexOf('YOUR_')===0||key.indexOf('YOUR_')===0)return null;
+  if(url.indexOf('https://')!==0)return null;
+  return {url:url,key:key};
+}
+function boardHeaders(c){return {'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json','Accept':'application/json'}}
+function postedFlag(day){return 'bunyip.board.'+day}
+function hasPosted(day){try{return localStorage.getItem(postedFlag(day))==='1'}catch(e){return false}}
+function markPosted(day){try{localStorage.setItem(postedFlag(day),'1')}catch(e){}}
+function savedName(){try{return localStorage.getItem('bunyip.board.name')||''}catch(e){return ''}}
+function rememberName(n){try{localStorage.setItem('bunyip.board.name',n)}catch(e){}}
+function validName(n){
+  n=(n||'').trim().replace(/\s+/g,' ');
+  if(n.length<2||n.length>16)return null;
+  if(/[\u0000-\u001f\u007f]/.test(n))return null;
+  return n;
+}
+function fetchBoard(day){
+  var c=cfg();if(!c)return Promise.resolve(null);
+  var q=c.url+'/rest/v1/scores?day=eq.'+encodeURIComponent(day)+'&select=name,score,created_at&order=score.desc,created_at.asc&limit=15';
+  return fetch(q,{headers:boardHeaders(c)}).then(function(r){if(!r.ok)throw new Error('board '+r.status);return r.json()});
+}
+function postScore(day,name,score){
+  var c=cfg();if(!c)return Promise.reject(new Error('off'));
+  var h=boardHeaders(c);h.Prefer='return=minimal';
+  return fetch(c.url+'/rest/v1/scores',{method:'POST',headers:h,body:JSON.stringify({day:day,name:name,score:score})})
+    .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t||('board '+r.status))});});
+}
+function renderBoardList(box,rows){
+  box.textContent='';
+  if(!rows||!rows.length){box.appendChild(el('div','empty','No scores on the board yet. Be the first.'));return}
+  var list=el('ol');
+  rows.forEach(function(row,i){
+    var li=el('li');
+    li.appendChild(el('span','who',(i+1)+'. '+row.name));
+    li.appendChild(el('span','sc',row.score+' pts'));
+    list.appendChild(li);
+  });
+  box.appendChild(list);
+}
+function loadBoardInto(box,day){
+  box.textContent='';
+  fetchBoard(day).then(function(rows){renderBoardList(box,rows)}).catch(function(){
+    box.textContent='';
+    box.appendChild(el('div','err',"Board's having a rest. Try again later."));
+  });
+}
+function paintHomeBoard(){
+  var card=$('#homeBoard'),list=$('#homeBoardList'),foot=$('#foot');
+  if(!card)return;
+  if(!cfg()){card.hidden=true;if(foot)foot.textContent='A fan-made Aussie word game. Rarity tiers are editorial estimates.';return}
+  card.hidden=false;
+  if(foot)foot.textContent='A fan-made Aussie word game. Rarity tiers are editorial estimates. Posting your daily score to the board is optional.';
+  loadBoardInto(list,todayKey());
+}
+function paintResultBoard(rec){
+  var card=$('#resBoard'),form=$('#boardForm'),posted=$('#boardPosted'),list=$('#resBoardList');
+  if(!card)return;
+  if(!cfg()||!rec||rec.mode!=='daily'){card.hidden=true;return}
+  card.hidden=false;
+  var day=todayKey(),already=hasPosted(day);
+  form.hidden=already;
+  posted.hidden=!already;
+  if(!already){
+    var inp=$('#boardName');
+    if(inp&&!inp.value)inp.value=savedName();
+  }
+  loadBoardInto(list,day);
+}
+function submitBoard(e){
+  if(e)e.preventDefault();
+  if(!cfg()||!S||!S.rec||S.rec.mode!=='daily')return;
+  var day=todayKey(),name=validName($('#boardName').value),score=S.rec.score,btn=$('#boardGo');
+  if(!name){toast('Name needs 2\u201316 characters');return}
+  if(typeof score!=='number'||score<0||score>MAX||score!==Math.floor(score)){toast('That score cannot be posted');return}
+  if(hasPosted(day)){paintResultBoard(S.rec);return}
+  btn.disabled=true;
+  postScore(day,name,score).then(function(){
+    rememberName(name);markPosted(day);toast('You\u2019re on the board');paintResultBoard(S.rec);
+  }).catch(function(){
+    toast('Could not post just now. Try again in a minute.');
+  }).then(function(){btn.disabled=false});
+}
+
+/* ---------- home ---------- */
+function challengeSeed(){var m=/[#&]c=([A-Za-z0-9_-]{3,24})/.exec(location.hash);return m?m[1]:null}
+function renderHome(){
+  stage(0);show('home');
+  var d=load(),st=d.stats,done=d.daily[todayKey()];
+  var s=$('#stats');s.textContent='';
+  [[st.played||0,'Played'],[st.best||0,'Best'],[st.streak||0,'Day streak']].forEach(function(x){var b=el('div');b.appendChild(el('b',null,String(x[0])));b.appendChild(el('span',null,x[1]));s.appendChild(b)});
+  var bd=$('#btnDaily');bd.textContent='';
+  if(done){bd.appendChild(document.createTextNode('Today\u2019s result: '+done.score+' pts'));bd.appendChild(el('small',null,'Daily trek #'+dailyNo()+' done. Tap to view and share. New one tomorrow.'))}
+  else{bd.appendChild(document.createTextNode('Daily trek #'+dailyNo()));bd.appendChild(el('small',null,'7 prompts. One go a day. Same for every mate.'))}
+  var cs=challengeSeed(),bc=$('#btnChallenge');
+  if(cs){bc.style.display='';bc.textContent='Play a mate\u2019s challenge'}else bc.style.display='none';
+  paintHomeBoard();
+}
+function rid(){var a='abcdefghjkmnpqrstuvwxyz23456789',s='';for(var i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+
+function init(){
+  build();
+  var tt=$('#tierTable');
+  TIERS.forEach(function(t,i){var b=el('span','badge t'+i,t.n);tt.appendChild(b);tt.appendChild(el('span','pts',String(t.p)))});
+  $('#btnDaily').addEventListener('click',function(){var done=load().daily[todayKey()];if(done)renderResult(done);else startRound('daily','daily-'+todayKey())});
+  $('#btnPractice').addEventListener('click',function(){startRound('practice',rid())});
+  $('#btnChallenge').addEventListener('click',function(){var c=challengeSeed();if(c)startRound('mate',c)});
+  $('#btnHow').addEventListener('click',function(){$('#how').classList.add('on')});
+  $('#howClose').addEventListener('click',function(){$('#how').classList.remove('on')});
+  $('#how').addEventListener('click',function(e){if(e.target===$('#how'))$('#how').classList.remove('on')});
+  $('#ansForm').addEventListener('submit',submit);
+  $('#btnShare').addEventListener('click',function(){share(shareText(S.rec),'Result copied. Paste it to your mates!')});
+  $('#btnAgain').addEventListener('click',function(){clearInterval(timerId);startRound('practice',rid())});
+  $('#btnMate').addEventListener('click',function(){var u=baseUrl();var t='Beat my BUNYIP score of '+S.rec.score+'! Same seven prompts:'+(u?'\n'+u+'#c='+S.rec.seed:' (code '+S.rec.seed+')');share(t,'Challenge link copied')});
+  $('#btnHome').addEventListener('click',function(){renderHome()});
+  if($('#boardForm'))$('#boardForm').addEventListener('submit',submitBoard);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')$('#how').classList.remove('on');
+    if(e.key==='Enter'&&S&&S.phase==='reveal'&&$('#play').classList.contains('on')&&document.activeElement!==$('#nextBtn')){e.preventDefault();next()}
+  });
+  window.addEventListener('hashchange',function(){if($('#home').classList.contains('on'))renderHome()});
+  renderHome();
+  if(!load().seenHow){load().seenHow=true;save();$('#how').classList.add('on')}
+}
+window.BUNYIP={CATS:CATS,TIERS:TIERS,lookup:lookup,norm:norm,state:function(){return S},makeRound:makeRound,topPick:topPick,todayKey:todayKey};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
+</body>
+</html>

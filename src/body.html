@@ -1,0 +1,91 @@
+<div id="scene" aria-hidden="true">
+  <div id="sun"></div>
+  <svg viewBox="0 0 800 200" preserveAspectRatio="none">
+    <path style="fill:var(--land1,#b5502a)" d="M0 120 C60 90 110 100 170 118 L250 118 C262 96 275 90 300 90 L360 90 C380 90 392 100 402 118 C470 100 540 96 620 116 C690 130 750 110 800 100 L800 200 L0 200Z"/>
+    <path style="fill:var(--land2,#8a3a1c)" d="M0 160 C90 130 160 140 250 156 C340 170 420 140 520 142 C620 144 700 168 800 140 L800 200 L0 200Z"/>
+  </svg>
+</div>
+<main id="app">
+  <section id="home" class="screen on">
+    <div class="hero">
+      <div class="logo">BUNYIP<small>THE DAILY TREK</small></div>
+      <p class="tag">Name something Aussie. The rarer, the further you drive.</p>
+    </div>
+    <div class="stack">
+      <div class="card stats" id="stats"></div>
+      <button class="btn" id="btnDaily"></button>
+      <button class="btn alt" id="btnPractice">Trek on <small>Unlimited rounds, new questions every time</small></button>
+      <button class="btn ghost" id="btnChallenge" style="display:none"></button>
+      <button class="btn ghost" id="btnHow">How to play</button>
+    </div>
+    <div class="card board" id="homeBoard" hidden>
+      <h3>Today's trek board</h3>
+      <div id="homeBoardList"></div>
+    </div>
+    <p class="foot" id="foot">A fan-made Aussie word game. Rarity tiers are editorial estimates.</p>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="hud"><span class="pill" id="hudN">1 / 7</span><span class="pill" id="hudScore">0 pts &middot; 0 km</span></div>
+    <div class="card">
+      <div class="prompt"><small id="hudMode">Daily trek</small><span id="promptText"></span></div>
+      <span class="sec" id="sec"></span>
+      <div class="timer" id="timer"><i></i></div>
+      <div id="answerArea">
+        <form class="ans" id="ansForm" autocomplete="off">
+          <input id="ansInput" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Your answer">
+          <button class="btn" type="submit" id="goBtn">Go</button>
+        </form>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </div>
+      <div id="revealArea" style="display:none"></div>
+    </div>
+    <div class="road" aria-hidden="true">
+      <svg class="ute" id="ute" viewBox="0 0 54 30"><path d="M2 20 L2 14 L16 14 L20 6 L32 6 L36 14 L52 14 L52 20 Z" fill="#fff"/><path d="M20 8 L33 8 L35.5 13 L18 13Z" fill="#8ed0ef"/><rect x="37" y="11" width="14" height="3" fill="#e8dcc6"/><circle cx="13" cy="21" r="5" fill="#222"/><circle cx="13" cy="21" r="2" fill="#bbb"/><circle cx="42" cy="21" r="5" fill="#222"/><circle cx="42" cy="21" r="2" fill="#bbb"/></svg>
+      <span class="km" id="roadKm">0 km</span>
+    </div>
+  </section>
+
+  <section id="result" class="screen result">
+    <div style="padding:18px 0 4px">
+      <div class="sub" id="resTitle"></div>
+      <div class="score" id="resScore"></div>
+      <div class="sub" id="resKm"></div>
+      <div class="rank" id="resRank"></div>
+      <div class="squares" id="resSquares"></div>
+    </div>
+    <div class="stack">
+      <button class="btn" id="btnShare">Share my result</button>
+      <div class="row"><button class="btn alt" id="btnAgain">Trek on</button><button class="btn ghost" id="btnMate">Challenge a mate</button></div>
+      <div class="card log" id="resLog"></div>
+      <div class="card board" id="resBoard" hidden>
+        <h3>Today's trek board</h3>
+        <form id="boardForm" autocomplete="nickname" hidden>
+          <input id="boardName" type="text" maxlength="16" placeholder="Your name" aria-label="Your name for the board" autocomplete="nickname">
+          <button class="btn" type="submit" id="boardGo">Post it</button>
+        </form>
+        <p class="empty" id="boardPosted" hidden>You're on today's board.</p>
+        <div id="resBoardList"></div>
+      </div>
+      <button class="linkbtn" id="btnHome">Back to the homestead</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="how" role="dialog" aria-modal="true" aria-labelledby="howT">
+  <div class="sheet">
+    <h2 id="howT">How to play</h2>
+    <ol>
+      <li>Each trek has <b>7 prompts</b>, like <i>Name an Australian bird</i>.</li>
+      <li>You get <b>20 seconds</b> for each. Type one answer and hit Go.</li>
+      <li><b>Obvious answers score low. Rare ones score high.</b> Every point drives you 10 km further along the track.</li>
+      <li>If the game doesn't know your answer you'll hear "no echo". Try again, but the clock keeps ticking. If it spots a typo it will offer a fix, so hit Go again to lock it in.</li>
+      <li>Run out of time and that prompt scores zero. A safe answer beats an empty one.</li>
+      <li><b>Daily trek:</b> one go a day, same seven prompts for everyone. <b>Trek on:</b> unlimited practice rounds. Send a mate your round with <b>Challenge a mate</b>.</li>
+    </ol>
+    <div class="tiers" id="tierTable"></div>
+    <p class="mini" style="margin-bottom:14px">A perfect trek is 700 points, or 7,000 km. Beware the "Bit Cute" tier: the answer you think is clever but everyone else thinks of too. Each prompt’s One in a Bunyip pick is shown on the results screen at the end, next to your answer.</p>
+    <button class="btn" id="howClose">Let's go</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
