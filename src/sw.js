@@ -1,5 +1,5 @@
 /* BUNYIP service worker. Bump CACHE when the app shell changes. */
-var CACHE = 'bunyip-shell-v1';
+var CACHE = 'bunyip-shell-v2';
 var SHELL = [
   './',
   './index.html',

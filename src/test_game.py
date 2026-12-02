@@ -80,8 +80,11 @@ with sync_playwright() as p:
     ctx=br.new_context(viewport={'width':1280,'height':800}); page=ctx.new_page(); attach(page,'data')
     page.goto(URL)
     info=page.evaluate("""()=>BUNYIP.CATS.map(c=>({id:c.id,tiers:c.t.length,counts:c.t.map(s=>s.split(',').filter(x=>x.trim()).length)}))""")
-    check('>=7 categories', len(info)>=7, len(info))
+    check('>=18 categories', len(info)>=18, len(info))
     check('every category has 6 non-empty tiers', all(c['tiers']==6 and min(c['counts'])>0 for c in info))
+    ids=[c['id'] for c in info]
+    for cid in ('sport','music','tv','beer','famous'):
+        check('has category '+cid, cid in ids, ids)
     check('total answers', True, sum(sum(c['counts']) for c in info))
     # cross-tier collisions on canonical names
     dup=page.evaluate("""()=>{const bad=[];BUNYIP.CATS.forEach(c=>{const seen={};c.t.forEach((s,i)=>s.split(',').forEach(e=>{const n=BUNYIP.norm(e.split('|')[0]);if(n in seen&&seen[n]!==i)bad.push(c.id+':'+n);seen[n]=i}))});return bad}""")
@@ -89,6 +92,8 @@ with sync_playwright() as p:
     # every canonical answer resolves to its own tier via lookup
     miss=page.evaluate("""()=>{const bad=[];BUNYIP.CATS.forEach(c=>c.t.forEach((s,i)=>s.split(',').forEach(e=>{const n=e.trim().split('|')[0];if(!n)return;const r=BUNYIP.lookup(c.id,n);if(r.kind!=='hit'||r.e.t!==i)bad.push(c.id+':'+n+'->'+(r.e?r.e.t:r.kind)+' want '+i)})));return bad}""")
     check('every listed answer resolves to its tier', not miss, miss[:8])
+    yep=page.evaluate("""()=>{const r=BUNYIP.lookup('place','Yeppoon');return {kind:r.kind,t:r.e&&r.e.t,name:r.e&&r.e.name}}""")
+    check('Yeppoon is a Local (tier 2) place', yep.get('kind')=='hit' and yep.get('t')==2, yep)
     # seeded rounds deterministic, 7 distinct categories
     a=page.evaluate("[BUNYIP.makeRound('abc'),BUNYIP.makeRound('abc'),BUNYIP.makeRound('abd')]")
     check('seeded round deterministic', a[0]==a[1] and len(set(a[0]))==7 and a[0]!=a[2])

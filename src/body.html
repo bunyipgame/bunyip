@@ -54,19 +54,22 @@
       <div class="rank" id="resRank"></div>
       <div class="squares" id="resSquares"></div>
     </div>
+    <div class="card board board-cta" id="resBoard" hidden>
+      <h3 id="boardHeading">Get on today's board</h3>
+      <form id="boardForm" autocomplete="nickname" hidden>
+        <label class="board-label" for="boardName">Your name</label>
+        <div class="board-entry-row">
+          <input id="boardName" type="text" maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="nickname" enterkeyhint="done">
+          <button class="btn" type="submit" id="boardGo">Post</button>
+        </div>
+      </form>
+      <p class="board-thanks" id="boardPosted" hidden>You're on today's board.</p>
+      <div id="resBoardList"></div>
+    </div>
     <div class="stack">
       <button class="btn" id="btnShare">Share my result</button>
       <div class="row"><button class="btn alt" id="btnAgain">Trek on</button><button class="btn ghost" id="btnMate">Challenge a mate</button></div>
       <div class="card log" id="resLog"></div>
-      <div class="card board" id="resBoard" hidden>
-        <h3>Today's trek board</h3>
-        <form id="boardForm" autocomplete="nickname" hidden>
-          <input id="boardName" type="text" maxlength="16" placeholder="Your name" aria-label="Your name for the board" autocomplete="nickname">
-          <button class="btn" type="submit" id="boardGo">Post it</button>
-        </form>
-        <p class="empty" id="boardPosted" hidden>You're on today's board.</p>
-        <div id="resBoardList"></div>
-      </div>
       <button class="linkbtn" id="btnHome">Back to the homestead</button>
     </div>
   </section>

@@ -317,6 +317,8 @@ function paintResultBoard(rec){
   var day=todayKey(),already=hasPosted(day);
   form.hidden=already;
   posted.hidden=!already;
+  var heading=$('#boardHeading');
+  if(heading)heading.textContent=already?"Today's trek board":"Get on today's board";
   if(!already){
     var inp=$('#boardName');
     if(inp&&!inp.value)inp.value=savedName();
