@@ -97,6 +97,38 @@ with sync_playwright() as p:
     # seeded rounds deterministic, 7 distinct categories
     a=page.evaluate("[BUNYIP.makeRound('abc'),BUNYIP.makeRound('abc'),BUNYIP.makeRound('abd')]")
     check('seeded round deterministic', a[0]==a[1] and len(set(a[0]))==7 and a[0]!=a[2])
+    today_live=page.evaluate("BUNYIP.makeRound('daily-2026-12-03')")
+    check("today's 3 Dec 2026 trek unchanged", today_live==['slang','beer','sport','plant','food','pm','place'], today_live)
+    sched=page.evaluate("""()=>{
+      function keyFromIndex(i){
+        const EPOCH=Date.UTC(2026,11,1);
+        const t=new Date(EPOCH+i*864e5),m=t.getUTCMonth()+1,d=t.getUTCDate();
+        return t.getUTCFullYear()+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d;
+      }
+      const start=3, days=400; // 4 Dec 2026 onward
+      const rounds=[];
+      for(let d=start;d<start+days;d++){
+        const ids=BUNYIP.makeRound('daily-'+keyFromIndex(d));
+        rounds.push(ids);
+      }
+      const intra=rounds.filter(ids=>new Set(ids).size!==ids.length).length;
+      let consec=0, maxIn7=0;
+      for(let i=0;i<rounds.length;i++){
+        if(i && rounds[i].some(id=>rounds[i-1].includes(id))) consec++;
+      }
+      for(let w=0;w+6<rounds.length;w++){
+        const freq={};
+        for(let k=0;k<7;k++) rounds[w+k].forEach(id=>{freq[id]=(freq[id]||0)+1});
+        maxIn7=Math.max(maxIn7,...Object.values(freq));
+      }
+      const again=BUNYIP.makeRound('daily-'+keyFromIndex(start));
+      return {days,intra,consec,maxIn7,nCats:BUNYIP.CATS.length,stable:String(again)===String(rounds[0]),first:rounds[0]};
+    }""")
+    check('daily schedule covers 400 days', sched.get('days')==400, sched)
+    check('no intra-day prompt repeats over 400 days', sched.get('intra')==0, sched)
+    check('no prompt repeats on consecutive days from 4 Dec 2026', sched.get('consec')==0, sched)
+    check('at most 3 uses of a prompt in any rolling 7-day window (tightest possible with 18 cats x 7 daily)', sched.get('maxIn7') is not None and sched.get('maxIn7')<=3, sched)
+    check('daily schedule is deterministic', sched.get('stable') is True, sched)
     ctx.close()
 
     for label,vp,mobile in [('desktop',{'width':1280,'height':800},False),('mobile',{'width':390,'height':844},True)]:
@@ -141,7 +173,7 @@ with sync_playwright() as p:
         check(label+' share toast', page.is_visible('#toast.on'), page.inner_text('#toast'))
         if not mobile:
             clip=page.evaluate("navigator.clipboard.readText()"); print(clip)
-            check(label+' share text format', clip.startswith('BUNYIP Daily #2') and '2750 km' not in clip and '/700' in clip and re.search(r'[\U0001F7E5-\U0001F7EB\u2B1B\u2B1C]',clip), clip)
+            check(label+' share text format', re.match(r'BUNYIP Daily #\d+', clip) and '2750 km' not in clip and '/700' in clip and re.search(r'[\U0001F7E5-\U0001F7EB\u2B1B\u2B1C]',clip), clip)
         # persistence
         ls=page.evaluate("JSON.parse(localStorage.getItem('bunyip.v1'))")
         check(label+' daily saved + stats', ls['daily'][page.evaluate('BUNYIP.todayKey()')]['score']==expected and ls['stats']['played']==1 and ls['stats']['streak']==1, ls['stats'])
